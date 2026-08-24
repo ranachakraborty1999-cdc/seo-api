@@ -7,6 +7,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from .models import ExtractedContactData, Issue, PageResult, Severity
+from .ai_readiness import page_evidence
 
 
 WHITESPACE = re.compile(r"\s+")
@@ -1022,6 +1023,10 @@ def analyze_page(
         )
 
     extracted_data = extract_contact_intelligence(soup, final_url, soup.get_text(" ", strip=True))
+    ai_readiness = page_evidence(
+        soup, structured_data_types, structured_data_count,
+        structured_data_invalid, sorted(external),
+    )
 
     return PageResult(
         url=requested_url,
@@ -1049,6 +1054,7 @@ def analyze_page(
         structured_data_count=structured_data_count,
         structured_data_invalid=structured_data_invalid,
         structured_data_types=sorted(structured_data_types),
+        ai_readiness=ai_readiness,
         open_graph=open_graph,
         open_graph_complete=open_graph_complete,
         twitter_card=twitter_card,

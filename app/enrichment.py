@@ -15,6 +15,8 @@ from .models import (
     EnrichmentRequest,
     utc_now,
 )
+from .ai_readiness import score_site
+from .models import PageResult
 
 
 class ExternalAuditService:
@@ -56,7 +58,7 @@ class ExternalAuditService:
             return self._result(source, "failed", error=str(exc)[:1000])
 
     async def collect(
-        self, crawl: CrawlRecord, request: EnrichmentRequest
+        self, crawl: CrawlRecord, request: EnrichmentRequest, pages: list[PageResult] | None = None
     ) -> EnrichmentReport:
         keywords = request.target_keywords
         has_google_refresh = all(
@@ -151,6 +153,14 @@ class ExternalAuditService:
                 "unavailable",
                 error="target_keywords is required",
             )
+        ai_readiness = (
+            await self._safe_collect(
+                "compassly_ai_readiness_v1", True,
+                lambda: score_site(crawl.url, pages or []),
+            )
+            if pages
+            else self._result("compassly_ai_readiness_v1", "skipped")
+        )
         return EnrichmentReport(
             crawl_id=crawl.id,
             generated_at=utc_now(),
@@ -159,6 +169,7 @@ class ExternalAuditService:
             backlinks=backlinks,
             keyword_metrics=keyword_metrics,
             rankings=rankings,
+            ai_readiness=ai_readiness,
         )
 
     async def _pagespeed(

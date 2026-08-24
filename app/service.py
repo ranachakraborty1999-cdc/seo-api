@@ -236,15 +236,7 @@ class CrawlService:
             step = "analysis_built"
 
         if step == "analysis_built":
-            needs_enrichment = self.external_audits and any(
-                (
-                    request.run_pagespeed,
-                    request.collect_search_console,
-                    request.collect_backlinks,
-                    request.collect_keyword_metrics,
-                    request.collect_rankings,
-                )
-            )
+            needs_enrichment = bool(self.external_audits)
             if needs_enrichment:
                 enrichment = await self.external_audits.collect(  # type: ignore[union-attr]
                     crawl,
@@ -259,6 +251,7 @@ class CrawlService:
                         location_code=request.location_code,
                         google_ads_language_constant=request.google_ads_language_constant,
                     ),
+                    self.store.list_pages(crawl_id, 0, 100_000),
                 )
                 self.store.save_enrichment(enrichment)
             self.store.set_finalization_step(crawl_id, "enrichment_done")

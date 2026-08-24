@@ -290,7 +290,7 @@ async def run_enrichment(
             status_code=409,
             detail="External enrichment requires a completed crawl",
         )
-    report = await external_audits.collect(crawl, payload)
+    report = await external_audits.collect(crawl, payload, store.list_pages(crawl_id, 0, 100_000))
     store.save_enrichment(report)
     return report
 

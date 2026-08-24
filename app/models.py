@@ -138,6 +138,7 @@ class PageResult(BaseModel):
     structured_data_count: int = 0
     structured_data_invalid: int = 0
     structured_data_types: list[str] = Field(default_factory=list)
+    ai_readiness: dict[str, Any] = Field(default_factory=dict)
     open_graph: bool = False
     open_graph_complete: bool = False
     twitter_card: bool = False
@@ -237,6 +238,9 @@ class EnrichmentReport(BaseModel):
     backlinks: DataSourceResult
     keyword_metrics: DataSourceResult
     rankings: DataSourceResult
+    ai_readiness: DataSourceResult = Field(default_factory=lambda: DataSourceResult(
+        source="compassly_ai_readiness_v1", status="skipped", collected_at=utc_now()
+    ))
 
 
 class CompleteAuditReport(BaseModel):
